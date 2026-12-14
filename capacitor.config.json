@@ -1,0 +1,20 @@
+{
+  "appId": "com.floodmarine.yamahadiagrams",
+  "appName": "GOP Yamaha Parts",
+  "webDir": "www",
+  "server": {
+    "url": "https://genuineoutboardparts.com/?gop_app=1",
+    "hostname": "genuineoutboardparts.com",
+    "androidScheme": "https",
+    "allowNavigation": ["genuineoutboardparts.com", "*.genuineoutboardparts.com"],
+    "errorPath": "offline.html"
+  },
+  "appendUserAgent": "GOPApp/2.0",
+  "backgroundColor": "#ffffff",
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#b91c1c", "showSpinner": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  },
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": true },
+  "android": { "allowMixedContent": false }
+}

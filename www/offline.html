@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>No connection – GOP Yamaha Parts</title>
+<style>
+  :root{color-scheme:light}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f6f7;color:#1f2937}
+  header{background:#b91c1c;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;font-weight:800}
+  main{flex:1;padding:22px 18px}
+  h1{font-size:20px;margin:0 0 6px}
+  p{margin:0 0 14px;color:#4b5563}
+  button{font:700 16px system-ui,sans-serif;border:0;border-radius:10px;padding:12px 18px;background:#b91c1c;color:#fff}
+  #saved h2{font-size:16px;margin:22px 0 8px}
+  #saved a{display:block;padding:12px 14px;margin:0 0 8px;background:#fff;border-radius:10px;color:#111;text-decoration:none;border:1px solid #e5e7eb}
+  #saved small{display:block;color:#6b7280}
+</style>
+</head>
+<body>
+<header>GOP Yamaha Parts</header>
+<main>
+  <h1>You're offline</h1>
+  <p>Diagrams need a connection to load. Diagrams you've saved for offline use are listed below.</p>
+  <button type="button" onclick="location.replace('https://genuineoutboardparts.com/?gop_app=1')">Try again</button>
+  <section id="saved"></section>
+</main>
+<script>
+// Offline diagrams are saved by the site's app mode into the app's own storage (Capacitor Preferences,
+// key "gop_offline_index": [{url,title,model,saved}]). The pages themselves are kept by the site's service worker.
+(async function(){
+  try{
+    var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+    if(!P) return;
+    var r = await P.get({key:'gop_offline_index'});
+    var list = JSON.parse((r && r.value) || '[]');
+    if(!list.length) return;
+    var s = document.getElementById('saved');
+    var h = document.createElement('h2'); h.textContent = 'Saved for offline'; s.appendChild(h);
+    list.forEach(function(it){
+      var a = document.createElement('a'); a.href = it.url;
+      a.textContent = it.title || it.url;
+      if(it.model){ var m = document.createElement('small'); m.textContent = it.model; a.appendChild(m); }
+      s.appendChild(a);
+    });
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

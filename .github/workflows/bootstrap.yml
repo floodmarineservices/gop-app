@@ -1,0 +1,24 @@
+# Run once (Actions → "Create native projects" → Run workflow). Generates android/ and ios/, applies the GOP
+# settings and commits them back, so later builds start from a fixed project.
+name: Create native projects
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  bootstrap:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx cap add android
+      - run: npx cap add ios
+      - run: node scripts/bootstrap-native.mjs
+      - run: npx cap sync
+      - name: Commit
+        run: |
+          git config user.name "gop-app bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Create native projects (Capacitor) with GOP settings" || echo "nothing to commit"
+          git push

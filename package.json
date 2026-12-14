@@ -1,0 +1,27 @@
+{
+  "name": "gop-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "GOP – Yamaha parts diagrams app for genuineoutboardparts.com (replaces FMS - Yamaha Parts Guide v1)",
+  "scripts": {
+    "sync": "cap sync",
+    "bootstrap": "node scripts/bootstrap-native.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/browser": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/network": "^7.0.0",
+    "@capacitor/preferences": "^7.0.0",
+    "@capacitor/push-notifications": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.0",
+    "@capacitor/cli": "^7.0.0"
+  }
+}
