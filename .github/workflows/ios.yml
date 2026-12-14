@@ -6,7 +6,7 @@ permissions: { contents: write }
 concurrency: { group: ios, cancel-in-progress: false }
 jobs:
   ios:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       TEAM: C9M9GN29VX
