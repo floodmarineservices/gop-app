@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "410927098083",
+    "project_id": "gop-yamaha-parts-app",
+    "storage_bucket": "gop-yamaha-parts-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:410927098083:android:8866d37a144d8ad68efdd6",
+        "android_client_info": {
+          "package_name": "com.floodmarine.yamahadiagrams"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJ5dl183vV1KgTOxlgreN4YcWcD2bOIZU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
