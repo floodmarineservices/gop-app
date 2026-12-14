@@ -3,6 +3,7 @@ name: Android build
 on:
   workflow_dispatch:
   push: { branches: [main], paths: ['android/**', 'www/**', 'capacitor.config.json', 'package.json', 'resources/**', '.github/workflows/android.yml'] }
+permissions: { contents: write }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,3 +19,9 @@ jobs:
       - run: cd android && ./gradlew --no-daemon bundleRelease
       - uses: actions/upload-artifact@v4
         with: { name: android-aab, path: android/app/build/outputs/bundle/release/app-release.aab, retention-days: 14 }
+      - name: Publish the bundle to the "builds" branch (fetched with git for signing)
+        run: |
+          mkdir /tmp/out && cp android/app/build/outputs/bundle/release/app-release.aab /tmp/out/app-release.aab
+          cd /tmp/out && git init -q -b builds && git config user.name "gop-app bot" && git config user.email "actions@users.noreply.github.com"
+          echo "${GITHUB_SHA}" > SOURCE_COMMIT && git add -A && git commit -qm "Android bundle from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" builds
