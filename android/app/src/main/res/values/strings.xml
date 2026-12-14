@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GOP Yamaha Parts</string>
+    <string name="title_activity_main">GOP Yamaha Parts</string>
+    <string name="package_name">com.floodmarine.yamahadiagrams</string>
+    <string name="custom_url_scheme">com.floodmarine.yamahadiagrams</string>
+</resources>
