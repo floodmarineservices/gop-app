@@ -1,0 +1,62 @@
+# Builds the iPhone app on a GitHub Mac and uploads it to App Store Connect (TestFlight), signed automatically
+# with the App Store Connect API key. Secrets (added by the owner, never in the repo): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
+name: iOS build and upload
+on: workflow_dispatch
+permissions: { contents: write }
+concurrency: { group: ios, cancel-in-progress: false }
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      TEAM: C9M9GN29VX
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - name: Create the iOS project if missing
+        run: |
+          if [ ! -d ios ]; then npx cap add ios; NEW=1; fi
+          node scripts/bootstrap-native.mjs
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#b91c1c' --splashBackgroundColor '#b91c1c' --assetPath resources
+          npx cap sync ios
+      - name: Commit the iOS project
+        run: |
+          git config user.name "gop-app bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A ios package-lock.json; git commit -m "iOS project (Capacitor) with GOP settings" || echo "no changes"
+          git pull --rebase || true; git push || true
+      - name: API key
+        env: { ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          [ -n "$ASC_KEY_P8" ] || { echo "Add the ASC_KEY_P8, ASC_KEY_ID and ASC_ISSUER_ID secrets first"; exit 1; }
+          mkdir -p ~/private_keys && printf '%s\n' "$ASC_KEY_P8" > ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+      - name: Archive
+        run: |
+          BUILD=$((200 + ${{ github.run_number }}))
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD | tail -40
+          test -d "$RUNNER_TEMP/App.xcarchive"
+      - name: Upload to App Store Connect
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} | tail -40
+      - if: always()
+        run: rm -rf ~/private_keys
