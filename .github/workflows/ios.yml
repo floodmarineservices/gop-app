@@ -6,12 +6,19 @@ permissions: { contents: write }
 concurrency: { group: ios, cancel-in-progress: false }
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: xcode-27   # same image as Ulster Radar's working builds (iOS 27 SDK needed from April 2027)
     timeout-minutes: 60
     env:
       TEAM: C9M9GN29VX
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Use Xcode 27 or newer
+        run: |
+          XC=$(ls -d /Applications/Xcode_2[7-9]*.app /Applications/Xcode_[3-9][0-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1)
+          if [ -z "$XC" ]; then echo "::error::No Xcode 27 on this runner"; ls /Applications | grep Xcode; exit 1; fi
+          sudo xcode-select -s "$XC/Contents/Developer"; xcodebuild -version
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install
@@ -31,6 +38,11 @@ jobs:
         run: |
           [ -n "$ASC_KEY_P8" ] || { echo "Add the ASC_KEY_P8, ASC_KEY_ID and ASC_ISSUER_ID secrets first"; exit 1; }
           mkdir -p ~/private_keys && printf '%s\n' "$ASC_KEY_P8" > ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+      - name: Free a development certificate slot (shared with Ulster Radar's builds)
+        env: { ASC_KEY_PATH: '/Users/runner/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8' }
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet --user pyjwt cryptography
+          python3 .github/scripts/asc_dev_certs.py free
       - name: Archive
         run: |
           BUILD=$((200 + ${{ github.run_number }}))
@@ -58,5 +70,10 @@ jobs:
             -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
             -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} | tail -40
+      - name: Revoke this build's development certificate
+        if: always()
+        continue-on-error: true
+        env: { ASC_KEY_PATH: '/Users/runner/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8' }
+        run: python3 .github/scripts/asc_dev_certs.py cleanup
       - if: always()
         run: rm -rf ~/private_keys
