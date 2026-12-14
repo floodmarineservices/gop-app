@@ -38,6 +38,8 @@ edit('android/app/build.gradle', (x) => x
 edit('ios/App/App.xcodeproj/project.pbxproj', (x) => x
   .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${VERSION};`)
   .replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${BUILD};`)
+  // The App Store app (id 6758353941) was made with this bundle ID; it must not change or v2 would be a new app.
+  .replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = "com.floodmarine.FMS---Yamaha-Parts-App";')
   .replace(/CODE_SIGN_ENTITLEMENTS = [^;]+;\n/g, '')
   .replace(/(INFOPLIST_FILE = App\/Info\.plist;)/g, '$1\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;'));
 const ent = 'ios/App/App/App.entitlements';

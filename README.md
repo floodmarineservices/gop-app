@@ -7,7 +7,7 @@ Parts schematics come first; the shop is secondary.
 | | Value |
 |---|---|
 | Android package | `com.floodmarine.yamahadiagrams` (Play developer account "Ulster Radar", 1k+ installs, v1.0) |
-| iPhone app | App Store id `6758353941`. Bundle ID still to confirm from App Store Connect; `capacitor.config.json` uses the Android ID until then |
+| iPhone app | App Store id `6758353941`, bundle ID `com.floodmarine.FMS---Yamaha-Parts-App` (set by `scripts/bootstrap-native.mjs`) |
 | Version | 2.0.0. The build number must be higher than v1's |
 
 ## How it works
